@@ -1,0 +1,65 @@
+# 多平台热点监控配置文件
+
+# 平台配置
+platforms:
+  # 小红书
+  xiaohongshu:
+    enabled: true
+    max_posts: 10
+    max_comments: 10
+  
+  # 微博
+  weibo:
+    enabled: true
+    max_posts: 20
+    max_comments: 10
+  
+  # 知乎
+  zhihu:
+    enabled: true
+    max_posts: 10
+    max_comments: 10
+  
+  # 哔哩哔哩
+  bilibili:
+    enabled: true
+    max_posts: 10
+    max_comments: 10
+
+# 搜索关键词
+keywords:
+  - AI
+  - 人工智能
+  - 科技
+  - 编程
+  - 热点
+
+# 输出配置
+output:
+  # 输出目录
+  dir: output
+  # 保存格式: json, csv, both
+  format: json
+  # 是否保存原始 HTML
+  save_html: false
+
+# 请求配置
+request:
+  # 请求延迟（秒）
+  min_delay: 0.5
+  max_delay: 2.0
+  # 重试次数
+  max_retries: 3
+  # 超时时间（秒）
+  timeout: 10
+
+# 代理配置（可选）
+proxy:
+  enabled: false
+  http_proxy: ""
+  https_proxy: ""
+
+# 日志配置
+logging:
+  level: info  # debug, info, warning, error
+  file: logs/hotspot.log

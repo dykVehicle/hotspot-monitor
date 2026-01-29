@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多平台热点监控</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .search-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: white;
+            font-size: 18px;
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .platform-section {
+            background: white;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .platform-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .post-list {
+            padding: 20px;
+        }
+        
+        .post-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+        
+        .post-item:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        .post-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .post-meta {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .post-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        
+        .post-link:hover {
+            text-decoration: underline;
+        }
+        
+        .comments-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .comments-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .comment-item {
+            background: #f5f5f5;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .comment-likes {
+            color: #666;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .search-form {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .post-meta {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 多平台热点监控</h1>
+        
+        <div class="search-box">
+            <div class="search-form">
+                <div class="form-group">
+                    <label>搜索关键词</label>
+                    <input type="text" id="keyword" placeholder="输入要搜索的关键词...">
+                </div>
+                
+                <div class="form-group">
+                    <label>选择平台</label>
+                    <select id="platform">
+                        <option value="all">全部平台</option>
+                        {% for platform in platforms %}
+                        <option value="{{ platform }}">{{ platform|upper }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group" style="display: flex; align-items: flex-end;">
+                    <button onclick="search()">🔎 搜索</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <p>⏳ 正在搜索中，请稍候...</p>
+        </div>
+        
+        <div class="results" id="results"></div>
+    </div>
+    
+    <script>
+        async function search() {
+            const keyword = document.getElementById('keyword').value.trim();
+            const platform = document.getElementById('platform').value;
+            
+            if (!keyword) {
+                alert('请输入搜索关键词');
+                return;
+            }
+            
+            // 显示加载状态
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            
+            try {
+                const response = await fetch('/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ keyword, platform }),
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResults(data.results);
+                } else {
+                    alert('搜索失败：' + data.error);
+                }
+            } catch (error) {
+                alert('搜索出错：' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        function displayResults(results) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = '';
+            
+            let totalResults = 0;
+            
+            for (const [platform, posts] of Object.entries(results)) {
+                if (posts.length === 0) continue;
+                
+                totalResults += posts.length;
+                
+                const section = document.createElement('div');
+                section.className = 'platform-section';
+                
+                const header = document.createElement('div');
+                header.className = 'platform-header';
+                header.textContent = `${platform.toUpperCase()} (${posts.length} 条结果)`;
+                section.appendChild(header);
+                
+                const postList = document.createElement('div');
+                postList.className = 'post-list';
+                
+                posts.forEach(post => {
+                    const postItem = document.createElement('div');
+                    postItem.className = 'post-item';
+                    
+                    postItem.innerHTML = `
+                        <div class="post-title">${post.title}</div>
+                        <div class="post-meta">
+                            <span>👤 ${post.author}</span>
+                            <span>👍 ${post.likes} 点赞</span>
+                            <a href="${post.url}" target="_blank" class="post-link">🔗 查看原文</a>
+                        </div>
+                        ${post.comments && post.comments.length > 0 ? `
+                            <div class="comments-section">
+                                <div class="comments-title">💬 热门评论 (${post.comments.length} 条)</div>
+                                ${post.comments.slice(0, 5).map(comment => `
+                                    <div class="comment-item">
+                                        ${comment.text}
+                                        <div class="comment-likes">👍 ${comment.likes}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    `;
+                    
+                    postList.appendChild(postItem);
+                });
+                
+                section.appendChild(postList);
+                resultsDiv.appendChild(section);
+            }
+            
+            if (totalResults === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="no-results">
+                        <p>❌ 未找到相关内容</p>
+                        <p>请尝试其他关键词或平台</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // 回车键搜索
+        document.getElementById('keyword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                search();
+            }
+        });
+    </script>
+</body>
+</html>
