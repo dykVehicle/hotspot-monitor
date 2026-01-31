@@ -1,9 +1,0 @@
-{
-  "interval_minutes": 60,
-  "push_config": {
-    "enabled": true,
-    "webhook_url": "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=39143561-bac3-4148-b73d-e70c62695702",
-    "email": ""
-  },
-  "last_run": null
-}

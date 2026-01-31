@@ -1,6 +1,0 @@
-2026/01/31-03:17:40.629 5 Reusing MANIFEST /home/dyk/ws/moltbot_ws/github-repos/hotspot-monitor/data/chromium_profile/Default/Local Storage/leveldb/MANIFEST-000001
-2026/01/31-03:17:40.684 5 Recovering log #4
-2026/01/31-03:17:40.686 5 Reusing old log /home/dyk/ws/moltbot_ws/github-repos/hotspot-monitor/data/chromium_profile/Default/Local Storage/leveldb/000004.log 
-2026/01/31-03:26:42.240 5 Level-0 table #7: started
-2026/01/31-03:26:42.261 5 Level-0 table #7: 149957 bytes OK
-2026/01/31-03:26:42.273 5 Delete type=0 #4

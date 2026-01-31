@@ -47,6 +47,12 @@ logs/
 *.sqlite
 *.sqlite3
 
+# 数据目录（敏感信息）
+data/cookies/
+data/chromium_profile/
+data/reply_history.json
+data/web_config.json
+
 # 操作系统
 .DS_Store
 Thumbs.db
