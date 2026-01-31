@@ -3,46 +3,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>多平台热点监控</title>
+    <title>热点监控中心 - 多平台实时追踪</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --bg-dark: #0a0e17;
+            --bg-card: #131a2b;
+            --bg-hover: #1a2336;
+            --text: #e8eaed;
+            --text-muted: #8b95a5;
+            --border: #2a3548;
+            --success: #00d26a;
+            --warning: #ffb800;
+            --error: #ff4757;
+            
+            --bilibili-primary: #00a1d6;
+            --weibo-primary: #ff8200;
+            --zhihu-primary: #0066ff;
+            --xiaohongshu-primary: #fe2c55;
         }
         
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
             min-height: 100vh;
-            padding: 20px;
+        }
+        
+        .navbar {
+            background: linear-gradient(180deg, rgba(19,26,43,0.98) 0%, rgba(19,26,43,0.9) 100%);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #fe2c55 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-tabs { display: flex; gap: 4px; }
+        
+        .nav-tab {
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        
+        .nav-tab:hover { background: var(--bg-hover); color: var(--text); }
+        .nav-tab.active {
+            background: linear-gradient(135deg, rgba(102,126,234,0.2) 0%, rgba(118,75,162,0.2) 100%);
+            color: #a78bfa;
+        }
+        
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            font-size: 12px;
+            border: 1px solid var(--border);
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--error);
+        }
+        
+        .status-dot.running {
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
         }
         
         .container {
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 0 auto;
+            padding: 20px;
         }
         
-        h1 {
-            color: white;
-            text-align: center;
-            margin-bottom: 30px;
-            font-size: 2.5rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         
-        .search-box {
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            margin-bottom: 30px;
+        .search-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
         }
         
         .search-form {
             display: flex;
-            gap: 15px;
+            gap: 16px;
             flex-wrap: wrap;
+            align-items: flex-end;
         }
         
         .form-group {
@@ -50,308 +144,1910 @@
             min-width: 200px;
         }
         
-        label {
+        .form-group label {
             display: block;
             margin-bottom: 8px;
-            color: #333;
-            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 13px;
         }
         
-        input, select {
+        input, select, textarea {
             width: 100%;
-            padding: 12px 15px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 16px;
-            transition: all 0.3s;
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
         }
         
-        input:focus, select:focus {
+        textarea { min-height: 100px; resize: vertical; }
+        
+        input:focus, select:focus, textarea:focus {
             outline: none;
             border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
         }
         
-        button {
-            padding: 12px 30px;
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102,126,234,0.35);
+        }
+        
+        .btn-success { background: var(--success); color: #000; }
+        .btn-danger { background: var(--error); color: white; }
+        .btn-warning { background: var(--warning); color: #000; }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover { border-color: #667eea; }
+        .btn-sm { padding: 8px 16px; font-size: 12px; }
+        
+        /* 登录状态栏 */
+        .auth-bar {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        
+        .auth-bar-title {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+        
+        .auth-platforms { display: flex; gap: 12px; flex-wrap: wrap; }
+        
+        .auth-platform {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .auth-platform:hover { border-color: #667eea; }
+        .auth-platform.logged-in { border-color: var(--success); background: rgba(0,210,106,0.1); }
+        .auth-platform .icon { font-size: 16px; }
+        .auth-platform .name { font-size: 13px; }
+        .auth-platform .status { font-size: 11px; padding: 2px 6px; border-radius: 4px; }
+        .auth-platform .status.online { background: var(--success); color: #000; }
+        .auth-platform .status.offline { background: var(--border); color: var(--text-muted); }
+        
+        /* 搜索进度 */
+        .search-progress {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            display: none;
+        }
+        .search-progress.active { display: block; }
+        .progress-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .progress-spinner {
+            width: 20px; height: 20px;
+            border: 2px solid var(--border);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .progress-title { font-weight: 600; font-size: 14px; }
+        .progress-log {
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.8;
+            color: var(--text-muted);
+        }
+        .log-item { padding: 4px 0; display: flex; gap: 12px; }
+        .log-time { color: #667eea; }
+        .log-success { color: var(--success); }
+        .log-error { color: var(--error); }
+        
+        /* 平台卡片 */
+        .platform-card {
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+        }
+        
+        .platform-card.bilibili { border-left: 4px solid var(--bilibili-primary); }
+        .platform-card.bilibili .platform-header { background: linear-gradient(135deg, rgba(0,161,214,0.15) 0%, rgba(251,114,153,0.1) 100%); }
+        .platform-card.bilibili .platform-icon { background: var(--bilibili-primary); }
+        
+        .platform-card.weibo { border-left: 4px solid var(--weibo-primary); }
+        .platform-card.weibo .platform-header { background: linear-gradient(135deg, rgba(255,130,0,0.15) 0%, rgba(255,193,7,0.1) 100%); }
+        .platform-card.weibo .platform-icon { background: var(--weibo-primary); }
+        
+        .platform-card.zhihu { border-left: 4px solid var(--zhihu-primary); }
+        .platform-card.zhihu .platform-header { background: linear-gradient(135deg, rgba(0,102,255,0.15) 0%, rgba(77,159,255,0.1) 100%); }
+        .platform-card.zhihu .platform-icon { background: var(--zhihu-primary); }
+        
+        .platform-card.xiaohongshu { border-left: 4px solid var(--xiaohongshu-primary); }
+        .platform-card.xiaohongshu .platform-header { background: linear-gradient(135deg, rgba(254,44,85,0.15) 0%, rgba(255,107,129,0.1) 100%); }
+        .platform-card.xiaohongshu .platform-icon { background: var(--xiaohongshu-primary); }
+        
+        .platform-header {
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+        .platform-header:hover { filter: brightness(1.1); }
+        .platform-left { display: flex; align-items: center; gap: 12px; }
+        .platform-icon {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; color: white;
+        }
+        .platform-info h3 { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+        .platform-stats { font-size: 12px; color: var(--text-muted); }
+        .platform-right { display: flex; align-items: center; gap: 12px; }
+        .result-count {
+            background: rgba(255,255,255,0.1);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        .collapse-arrow { font-size: 14px; transition: transform 0.3s; color: var(--text-muted); }
+        .collapse-arrow.collapsed { transform: rotate(-90deg); }
+        .post-list { padding: 0 16px 16px; }
+        .post-list.collapsed { display: none; }
+        
+        /* 帖子卡片 */
+        .post-item {
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 12px;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+        .post-item:hover { border-color: var(--border); transform: translateX(4px); }
+        .post-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .post-title { font-size: 15px; font-weight: 500; line-height: 1.5; flex: 1; }
+        .heat-badge {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa502 100%);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            margin-left: 12px;
+        }
+        .post-stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; color: var(--text-muted); }
+        .stat-item { display: flex; align-items: center; gap: 4px; }
+        .stat-item.highlight { color: var(--warning); }
+        .post-footer { display: flex; align-items: center; justify-content: space-between; }
+        .post-author { font-size: 12px; color: var(--text-muted); }
+        .post-link { color: #667eea; text-decoration: none; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+        .post-link:hover { text-decoration: underline; }
+        .post-link.real-link { color: var(--success); }
+        .post-link.search-link { color: var(--warning); }
+        
+        /* 评论 */
+        .comments-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+        .comments-title { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+        .comment-item { background: rgba(102,126,234,0.08); padding: 10px 14px; border-radius: 8px; margin-bottom: 6px; font-size: 13px; }
+        .comment-content { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .comment-text { flex: 1; line-height: 1.5; }
+        .comment-link { color: #667eea; font-size: 11px; white-space: nowrap; }
+        .comment-meta { display: flex; gap: 12px; margin-top: 6px; font-size: 11px; color: var(--text-muted); }
+        
+        /* AI监控面板 */
+        .ai-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .dashboard-card {
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid var(--border);
+        }
+        .dashboard-card h3 { font-size: 14px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+        .control-group { display: flex; flex-direction: column; gap: 10px; }
+        .control-row { display: flex; gap: 10px; align-items: center; }
+        .control-row input { width: 80px; }
+        
+        /* AI数据源 */
+        .ai-sources {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .source-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .source-card:hover { border-color: #667eea; transform: translateY(-2px); }
+        .source-icon { font-size: 1.8rem; margin-bottom: 8px; }
+        .source-name { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+        .source-desc { color: var(--text-muted); font-size: 12px; }
+        
+        /* 开关 */
+        .switch { position: relative; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: var(--border);
+            transition: .3s;
+            border-radius: 24px;
+        }
+        .switch-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        .switch input:checked + .switch-slider { background-color: var(--success); }
+        .switch input:checked + .switch-slider:before { transform: translateX(20px); }
+        
+        /* 模态框 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 24px;
+            width: 90%;
+            max-width: 520px;
+            border: 1px solid var(--border);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-title { font-size: 1.1rem; font-weight: 600; }
+        .modal-close { background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; }
+        .modal-body { display: flex; flex-direction: column; gap: 14px; }
+        .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+        
+        /* 登录说明 */
+        .login-help {
+            background: rgba(102,126,234,0.1);
+            border: 1px solid rgba(102,126,234,0.3);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .login-help h4 { font-size: 13px; margin-bottom: 8px; color: #a78bfa; }
+        .login-help ol { margin-left: 16px; color: var(--text-muted); }
+        .login-help li { margin-bottom: 4px; }
+        .login-help code { background: var(--bg-dark); padding: 2px 6px; border-radius: 4px; font-size: 11px; }
+        
+        /* Toast */
+        .toast-container { position: fixed; top: 76px; right: 20px; z-index: 1001; display: flex; flex-direction: column; gap: 8px; }
+        .toast {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 12px 18px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s;
+            min-width: 260px;
+            font-size: 13px;
+        }
+        .toast.success { border-left: 4px solid var(--success); }
+        .toast.error { border-left: 4px solid var(--error); }
+        .toast.info { border-left: 4px solid #667eea; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .empty-state { text-align: center; padding: 50px 20px; color: var(--text-muted); }
+        .empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.5; }
+        
+        /* 回复助手样式 */
+        .reply-demo { background: var(--bg-dark); padding: 20px; border-radius: 12px; }
+        .style-option {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .style-option:hover { border-color: #667eea; }
+        .style-option input:checked + span { color: #a78bfa; }
+        
+        .suggestion-card {
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+        .suggestion-card:hover { border-color: var(--success); }
+        .suggestion-text {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+        .suggestion-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .suggestion-type {
+            background: rgba(102,126,234,0.2);
+            color: #a78bfa;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+        .suggestion-actions { display: flex; gap: 8px; }
+        .suggestion-actions button {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-copy { background: var(--bg-card); color: var(--text); border: 1px solid var(--border) !important; }
+        .btn-copy:hover { background: var(--bg-hover); }
+        .btn-use { background: var(--success); color: white; }
+        .btn-use:hover { opacity: 0.9; }
+        
+        .template-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .template-item:hover { border-color: #667eea; }
+        .template-text { flex: 1; font-size: 13px; }
+        .template-category {
+            background: var(--bg-card);
+            color: var(--text-muted);
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-right: 12px;
+        }
+        
+        .history-item {
+            padding: 14px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 10px;
+        }
+        .history-text { font-size: 13px; margin-bottom: 8px; }
+        .history-meta { font-size: 11px; color: var(--text-muted); display: flex; gap: 16px; }
+        
+        .reply-btn {
+            padding: 4px 10px;
+            font-size: 11px;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: 600;
+            border-radius: 4px;
             cursor: pointer;
-            transition: transform 0.2s;
+            margin-left: 8px;
         }
-        
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-        
-        button:active {
-            transform: translateY(0);
-        }
-        
-        .loading {
-            display: none;
-            text-align: center;
-            padding: 20px;
-            color: white;
-            font-size: 18px;
-        }
-        
-        .results {
-            display: none;
-        }
-        
-        .platform-section {
-            background: white;
-            margin-bottom: 30px;
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-        }
-        
-        .platform-header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            font-size: 1.5rem;
-            font-weight: 600;
-        }
-        
-        .post-list {
-            padding: 20px;
-        }
-        
-        .post-item {
-            border: 1px solid #e0e0e0;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 15px;
-            transition: all 0.3s;
-        }
-        
-        .post-item:hover {
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            transform: translateY(-2px);
-        }
-        
-        .post-title {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 10px;
-        }
-        
-        .post-meta {
-            display: flex;
-            gap: 20px;
-            color: #666;
-            margin-bottom: 10px;
-            font-size: 0.9rem;
-        }
-        
-        .post-link {
-            color: #667eea;
-            text-decoration: none;
-            font-size: 0.9rem;
-        }
-        
-        .post-link:hover {
-            text-decoration: underline;
-        }
-        
-        .comments-section {
-            margin-top: 15px;
-            padding-top: 15px;
-            border-top: 1px solid #e0e0e0;
-        }
-        
-        .comments-title {
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 10px;
-        }
-        
-        .comment-item {
-            background: #f5f5f5;
-            padding: 10px 15px;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            font-size: 0.9rem;
-        }
-        
-        .comment-likes {
-            color: #666;
-            font-size: 0.8rem;
-            margin-top: 5px;
-        }
-        
-        .no-results {
-            text-align: center;
-            padding: 40px;
-            color: #666;
-            font-size: 1.1rem;
-        }
+        .reply-btn:hover { opacity: 0.9; }
         
         @media (max-width: 768px) {
-            .search-form {
-                flex-direction: column;
-            }
-            
-            h1 {
-                font-size: 1.8rem;
-            }
-            
-            .post-meta {
-                flex-direction: column;
-                gap: 5px;
-            }
+            .nav-content { flex-wrap: wrap; height: auto; padding: 12px 0; gap: 10px; }
+            .nav-tabs { width: 100%; justify-content: center; }
+            .search-form { flex-direction: column; }
+            .ai-dashboard { grid-template-columns: 1fr; }
+            .auth-platforms { flex-direction: column; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>🔍 多平台热点监控</h1>
-        
-        <div class="search-box">
-            <div class="search-form">
-                <div class="form-group">
-                    <label>搜索关键词</label>
-                    <input type="text" id="keyword" placeholder="输入要搜索的关键词...">
-                </div>
-                
-                <div class="form-group">
-                    <label>选择平台</label>
-                    <select id="platform">
-                        <option value="all">全部平台</option>
-                        {% for platform in platforms %}
-                        <option value="{{ platform }}">{{ platform|upper }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                
-                <div class="form-group" style="display: flex; align-items: flex-end;">
-                    <button onclick="search()">🔎 搜索</button>
-                </div>
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="logo"><span>🔥</span><span>热点监控中心</span></div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="search">📊 热点搜索</button>
+                <button class="nav-tab" data-tab="ai-monitor">🤖 AI热点</button>
+                <button class="nav-tab" data-tab="reports">📄 报告</button>
+                <button class="nav-tab" data-tab="reply">💬 回复助手</button>
+            </div>
+            <div class="status-badge">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">监控未启动</span>
             </div>
         </div>
-        
-        <div class="loading" id="loading">
-            <p>⏳ 正在搜索中，请稍候...</p>
+    </nav>
+    
+    <div class="container">
+        <!-- 热点搜索 -->
+        <div class="tab-content active" id="tab-search">
+            <div class="auth-bar">
+                <div class="auth-bar-title">🔐 平台登录状态（登录后可获取真实搜索结果和评论）</div>
+                <div class="auth-platforms" id="authPlatforms">
+                    <div class="auth-platform" data-platform="bilibili">
+                        <span class="icon">📺</span><span class="name">B站</span>
+                        <span class="status offline">未登录</span>
+                    </div>
+                    <div class="auth-platform" data-platform="weibo">
+                        <span class="icon">📱</span><span class="name">微博</span>
+                        <span class="status offline">未登录</span>
+                    </div>
+                    <div class="auth-platform" data-platform="xiaohongshu">
+                        <span class="icon">📕</span><span class="name">小红书</span>
+                        <span class="status offline">未登录</span>
+                    </div>
+                    <div class="auth-platform" data-platform="zhihu">
+                        <span class="icon">💡</span><span class="name">知乎</span>
+                        <span class="status offline">未登录</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="search-card">
+                <div class="search-form">
+                    <div class="form-group">
+                        <label>🔍 搜索关键词</label>
+                        <input type="text" id="keyword" placeholder="输入关键词搜索热点...">
+                    </div>
+                    <div class="form-group">
+                        <label>📱 选择平台</label>
+                        <select id="platform">
+                            <option value="all">全部平台</option>
+                            {% for platform in platforms %}
+                            <option value="{{ platform }}">{{ platform }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="search()">🚀 开始搜索</button>
+                </div>
+            </div>
+            
+            <div class="search-progress" id="searchProgress">
+                <div class="progress-header">
+                    <div class="progress-spinner"></div>
+                    <span class="progress-title">正在搜索热点...</span>
+                </div>
+                <div class="progress-log" id="progressLog"></div>
+            </div>
+            
+            <div id="searchResults"></div>
         </div>
         
-        <div class="results" id="results"></div>
+        <!-- AI热点 -->
+        <div class="tab-content" id="tab-ai-monitor">
+            <div class="ai-dashboard">
+                <div class="dashboard-card">
+                    <h3>⚡ 快速搜索</h3>
+                    <div class="control-group">
+                        <input type="text" id="aiKeyword" placeholder="AI关键词（可选）">
+                        <button class="btn btn-primary" onclick="searchAI()" style="width: 100%;">🔍 搜索AI热点</button>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>⏰ 定时监控</h3>
+                    <div class="control-group">
+                        <div class="control-row">
+                            <span>间隔</span>
+                            <input type="number" id="monitorInterval" value="60" min="5">
+                            <span>分钟</span>
+                        </div>
+                        <div class="control-row">
+                            <button class="btn btn-success" id="startBtn" onclick="startMonitor()">▶ 启动</button>
+                            <button class="btn btn-danger" id="stopBtn" onclick="stopMonitor()" style="display:none;">⏹ 停止</button>
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-muted);">
+                            上次: <span id="lastRunTime">-</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <h3>🔔 推送通知</h3>
+                    <div class="control-group">
+                        <div class="control-row">
+                            <span>启用推送</span>
+                            <label class="switch">
+                                <input type="checkbox" id="pushEnabled">
+                                <span class="switch-slider"></span>
+                            </label>
+                        </div>
+                        <button class="btn btn-outline" onclick="openPushConfig()" style="width: 100%;">⚙ 配置Webhook</button>
+                        <button class="btn btn-warning btn-sm" onclick="testPushFromDashboard()" style="width: 100%;">📤 测试推送</button>
+                    </div>
+                </div>
+            </div>
+            
+            <h3 style="margin-bottom: 12px; font-size: 14px;">📡 数据源</h3>
+            <div class="ai-sources">
+                <div class="source-card" onclick="fetchSource('arxiv')">
+                    <div class="source-icon">📚</div>
+                    <div class="source-name">arXiv论文</div>
+                    <div class="source-desc">最新AI研究</div>
+                </div>
+                <div class="source-card" onclick="fetchSource('huggingface')">
+                    <div class="source-icon">🤗</div>
+                    <div class="source-name">HuggingFace</div>
+                    <div class="source-desc">热门模型</div>
+                </div>
+                <div class="source-card" onclick="fetchSource('reddit')">
+                    <div class="source-icon">💬</div>
+                    <div class="source-name">Reddit</div>
+                    <div class="source-desc">AI社区讨论</div>
+                </div>
+                <div class="source-card" onclick="fetchSource('news')">
+                    <div class="source-icon">📰</div>
+                    <div class="source-name">科技新闻</div>
+                    <div class="source-desc">最新资讯</div>
+                </div>
+            </div>
+            
+            <div id="aiResults"></div>
+        </div>
+        
+        <!-- 报告 -->
+        <div class="tab-content" id="tab-reports">
+            <div class="search-card">
+                <h3 style="margin-bottom: 8px;">📄 历史报告</h3>
+                <p style="color: var(--text-muted); font-size: 13px;">查看AI热点监控生成的报告</p>
+            </div>
+            <div id="reportsList"></div>
+        </div>
+        
+        <!-- 回复助手 -->
+        <div class="tab-content" id="tab-reply">
+            <div class="search-card">
+                <h3 style="margin-bottom: 16px;">💬 智能回复助手</h3>
+                <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">
+                    登录平台后，可以获取智能回复建议。在搜索结果中点击"获取回复建议"即可使用。
+                </p>
+                
+                <div class="reply-demo">
+                    <div class="form-group">
+                        <label>帖子/评论内容</label>
+                        <textarea id="replyContent" placeholder="粘贴你想要回复的帖子或评论内容..." style="min-height: 100px;"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>选择平台</label>
+                        <select id="replyPlatform" style="width: 100%; padding: 10px; border-radius: 8px; background: var(--bg-dark); border: 1px solid var(--border); color: var(--text);">
+                            <option value="weibo">微博</option>
+                            <option value="zhihu">知乎</option>
+                            <option value="xiaohongshu">小红书</option>
+                            <option value="bilibili">B站</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>回复风格</label>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <label class="style-option">
+                                <input type="radio" name="replyStyle" value="professional" checked> 专业理性
+                            </label>
+                            <label class="style-option">
+                                <input type="radio" name="replyStyle" value="friendly"> 亲切友好
+                            </label>
+                            <label class="style-option">
+                                <input type="radio" name="replyStyle" value="humorous"> 幽默风趣
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="generateReplySuggestion()" style="margin-top: 10px;">
+                        ✨ 生成回复建议
+                    </button>
+                </div>
+                
+                <div id="replySuggestions" style="margin-top: 20px;"></div>
+            </div>
+            
+            <div class="search-card" style="margin-top: 20px;">
+                <h3 style="margin-bottom: 16px;">📋 回复模板库</h3>
+                <div id="replyTemplates" style="display: flex; flex-direction: column; gap: 10px;"></div>
+            </div>
+            
+            <div class="search-card" style="margin-top: 20px;">
+                <h3 style="margin-bottom: 16px;">📜 回复历史</h3>
+                <div id="replyHistory"></div>
+            </div>
+        </div>
     </div>
     
+    <!-- 登录模态框 -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="loginModalTitle">🔐 平台登录</h3>
+                <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- 桌面浏览器登录（推荐） -->
+                <div class="login-section" id="desktopLoginSection">
+                    <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, rgba(34,197,94,0.15) 0%, rgba(16,185,129,0.1) 100%); border-radius: 12px; margin-bottom: 16px; border: 1px solid rgba(34,197,94,0.3);">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">🖥️</div>
+                        <h4 style="margin-bottom: 8px; color: #22c55e;">桌面浏览器登录（推荐）</h4>
+                        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;">
+                            在树莓派桌面打开浏览器<br>
+                            通过VNC客户端查看并完成登录
+                        </p>
+                        <button class="btn btn-primary" id="desktopLoginBtn" onclick="startDesktopLogin()" style="width: 100%; background: linear-gradient(135deg, #22c55e, #16a34a);">
+                            🌐 在桌面打开浏览器
+                        </button>
+                        <div id="desktopLoginStatus" style="margin-top: 12px; display: none;">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- VNC登录（备用） -->
+                <details class="login-section" style="margin-bottom: 16px;">
+                    <summary style="cursor: pointer; color: var(--text-muted); font-size: 13px; padding: 8px;">
+                        🔧 VNC虚拟桌面登录（备用）
+                    </summary>
+                    <div id="browserLoginSection" style="padding: 15px; background: rgba(102,126,234,0.1); border-radius: 8px; margin-top: 8px;">
+                        <p style="color: var(--text-muted); font-size: 12px; margin-bottom: 12px;">
+                            使用虚拟显示器和noVNC，适合没有桌面环境的情况
+                        </p>
+                        <button class="btn btn-outline" id="browserLoginBtn" onclick="startBrowserLogin()" style="width: 100%;">
+                            🚀 启动VNC登录
+                        </button>
+                        <div id="browserLoginStatus" style="margin-top: 12px; font-size: 13px; color: var(--text-muted); display: none;">
+                            <div class="progress-spinner" style="display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: middle;"></div>
+                            <span id="browserLoginStatusText">等待登录...</span>
+                        </div>
+                    </div>
+                </details>
+                
+                <!-- 分隔线 -->
+                <div style="display: flex; align-items: center; margin: 16px 0; color: var(--text-muted);">
+                    <div style="flex: 1; height: 1px; background: var(--border);"></div>
+                    <span style="padding: 0 12px; font-size: 12px;">或者手动输入Cookie</span>
+                    <div style="flex: 1; height: 1px; background: var(--border);"></div>
+                </div>
+                
+                <!-- 手动Cookie输入区域（折叠） -->
+                <details class="manual-login-section">
+                    <summary style="cursor: pointer; color: var(--text-muted); font-size: 13px; margin-bottom: 12px;">
+                        📋 手动输入Cookie（高级用户）
+                    </summary>
+                    <div class="login-help" style="margin-top: 12px;">
+                        <h4>📋 如何获取Cookie？</h4>
+                        <ol>
+                            <li>在浏览器中登录对应平台</li>
+                            <li>按 <code>F12</code> 打开开发者工具</li>
+                            <li>切换到 <code>Network</code> 标签</li>
+                            <li>刷新页面，点击任意请求</li>
+                            <li>在 <code>Headers</code> 中找到 <code>Cookie</code></li>
+                            <li>复制完整Cookie值粘贴到下方</li>
+                        </ol>
+                    </div>
+                    <div class="form-group" style="margin-top: 12px;">
+                        <label>Cookie</label>
+                        <textarea id="loginCookie" placeholder="粘贴Cookie内容..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>用户名（可选）</label>
+                        <input type="text" id="loginUsername" placeholder="你的用户名">
+                    </div>
+                    <button class="btn btn-outline" onclick="savePlatformLogin()" style="width: 100%; margin-top: 8px;">💾 保存Cookie</button>
+                </details>
+                
+                <!-- 账号状态显示 -->
+                <div id="cookieHealthStatus" style="margin-top: 16px; padding: 12px; border-radius: 8px; display: none;">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-warning" onclick="verifyCookieHealth()">🔍 验证状态</button>
+                <button class="btn btn-outline" onclick="logoutPlatform()">退出登录</button>
+                <button class="btn btn-outline" onclick="closeLoginModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 推送配置模态框 -->
+    <div class="modal-overlay" id="pushModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">🔔 推送配置</h3>
+                <button class="modal-close" onclick="closePushConfig()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="login-help">
+                    <h4>📋 支持的Webhook类型</h4>
+                    <ol>
+                        <li>企业微信机器人</li>
+                        <li>飞书机器人</li>
+                        <li>钉钉机器人</li>
+                        <li>Discord Webhook</li>
+                        <li>Slack Webhook</li>
+                    </ol>
+                </div>
+                <div class="form-group">
+                    <label>Webhook URL</label>
+                    <input type="text" id="webhookUrl" placeholder="粘贴Webhook地址...">
+                </div>
+                <div class="form-group">
+                    <label>邮箱通知（可选）</label>
+                    <input type="email" id="pushEmail" placeholder="接收通知的邮箱">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-warning" onclick="testPush()">📤 测试</button>
+                <button class="btn btn-primary" onclick="savePushConfig()">💾 保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast-container" id="toastContainer"></div>
+    
     <script>
+        const platformConfig = {
+            'bilibili': { name: 'B站', icon: '📺', class: 'bilibili' },
+            'weibo': { name: '微博', icon: '📱', class: 'weibo' },
+            'zhihu': { name: '知乎', icon: '💡', class: 'zhihu' },
+            'xiaohongshu': { name: '小红书', icon: '📕', class: 'xiaohongshu' }
+        };
+        
+        let currentLoginPlatform = null;
+        
+        // Tab切换
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+                if (tab.dataset.tab === 'reports') loadReports();
+            });
+        });
+        
+        // Toast
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span><span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        // 登录管理
+        document.querySelectorAll('.auth-platform').forEach(el => {
+            el.addEventListener('click', () => openLoginModal(el.dataset.platform));
+        });
+        
+        function openLoginModal(platform) {
+            currentLoginPlatform = platform;
+            const config = platformConfig[platform] || { name: platform };
+            document.getElementById('loginModalTitle').textContent = `🔐 ${config.name} 登录`;
+            document.getElementById('loginCookie').value = '';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginModal').classList.add('active');
+        }
+        
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('active');
+        }
+        
+        async function savePlatformLogin() {
+            if (!currentLoginPlatform) return;
+            const cookies = document.getElementById('loginCookie').value.trim();
+            const username = document.getElementById('loginUsername').value.trim();
+            if (!cookies) { showToast('请输入Cookie', 'error'); return; }
+            
+            try {
+                const response = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ platform: currentLoginPlatform, cookies, username })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    loadAuthStatus();
+                    // 保存后自动验证
+                    setTimeout(() => verifyCookieHealth(), 500);
+                } else {
+                    showToast(data.error, 'error');
+                }
+            } catch (e) { showToast('保存失败', 'error'); }
+        }
+        
+        async function verifyCookieHealth() {
+            if (!currentLoginPlatform) return;
+            
+            const statusDiv = document.getElementById('cookieHealthStatus');
+            statusDiv.style.display = 'block';
+            statusDiv.innerHTML = '<div style="text-align:center;"><div class="progress-spinner" style="display:inline-block;width:20px;height:20px;margin-right:8px;"></div>正在验证账号状态...</div>';
+            statusDiv.style.background = 'rgba(100,100,100,0.1)';
+            
+            try {
+                const response = await fetch('/auth/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ platform: currentLoginPlatform })
+                });
+                const data = await response.json();
+                
+                if (data.healthy) {
+                    statusDiv.style.background = 'rgba(34,197,94,0.15)';
+                    statusDiv.innerHTML = `
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span style="font-size:1.5rem;">✅</span>
+                            <div>
+                                <div style="font-weight:600;color:#22c55e;">账号状态正常</div>
+                                <div style="font-size:12px;color:var(--text-muted);">${data.message}</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    statusDiv.style.background = 'rgba(239,68,68,0.15)';
+                    statusDiv.innerHTML = `
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span style="font-size:1.5rem;">⚠️</span>
+                            <div>
+                                <div style="font-weight:600;color:#ef4444;">账号状态异常</div>
+                                <div style="font-size:12px;color:var(--text-muted);">${data.message}</div>
+                                <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">建议：在对应APP中完成账号验证后，重新获取Cookie</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                statusDiv.style.background = 'rgba(239,68,68,0.15)';
+                statusDiv.innerHTML = `<div style="color:#ef4444;">❌ 验证失败: ${e.message}</div>`;
+            }
+        }
+        
+        async function logoutPlatform() {
+            if (!currentLoginPlatform) return;
+            try {
+                const response = await fetch('/auth/logout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ platform: currentLoginPlatform })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    closeLoginModal();
+                    loadAuthStatus();
+                }
+            } catch (e) { showToast('退出失败', 'error'); }
+        }
+        
+        async function loadAuthStatus() {
+            try {
+                const response = await fetch('/auth/status');
+                const data = await response.json();
+                if (data.success) {
+                    for (const [platform, status] of Object.entries(data.status)) {
+                        const el = document.querySelector(`.auth-platform[data-platform="${platform}"]`);
+                        if (el) {
+                            const statusEl = el.querySelector('.status');
+                            if (status.logged_in) {
+                                el.classList.add('logged-in');
+                                statusEl.classList.remove('offline');
+                                statusEl.classList.add('online');
+                                statusEl.textContent = '已登录';
+                            } else {
+                                el.classList.remove('logged-in');
+                                statusEl.classList.remove('online');
+                                statusEl.classList.add('offline');
+                                statusEl.textContent = '未登录';
+                            }
+                        }
+                    }
+                }
+            } catch (e) { console.error('加载登录状态失败:', e); }
+        }
+        
+        // ============ 浏览器真实登录功能 ============
+        
+        let browserLoginCheckInterval = null;
+        
+        // ============ 桌面浏览器登录（推荐） ============
+        
+        async function startDesktopLogin() {
+            if (!currentLoginPlatform) return;
+            
+            const btn = document.getElementById('desktopLoginBtn');
+            const statusDiv = document.getElementById('desktopLoginStatus');
+            
+            btn.disabled = true;
+            btn.textContent = '⏳ 正在打开...';
+            statusDiv.style.display = 'block';
+            statusDiv.innerHTML = '<div class="progress-spinner" style="display:inline-block;width:16px;height:16px;margin-right:8px;"></div>正在桌面打开浏览器...';
+            
+            try {
+                const response = await fetch('/desktop/open', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ platform: currentLoginPlatform })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    btn.textContent = '✅ 浏览器已打开';
+                    
+                    // 显示VNC连接信息和同步按钮
+                    statusDiv.innerHTML = `
+                        <div style="text-align:center; padding: 15px; background: rgba(34,197,94,0.1); border-radius: 8px; margin-top: 10px;">
+                            <p style="margin-bottom:10px; font-weight: 600; color: #22c55e;">🖥️ 浏览器已在树莓派桌面打开！</p>
+                            <p style="font-size:13px; color:var(--text-muted); margin-bottom: 12px;">
+                                请使用 <strong>VNC客户端</strong> 连接到树莓派完成登录：
+                            </p>
+                            <div style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 6px; margin-bottom: 12px;">
+                                <code style="font-size: 14px; color: #22c55e;">${data.vnc_host || '192.168.1.57:5900'}</code>
+                            </div>
+                            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                                <button class="btn btn-primary" onclick="syncCookiesFromBrowser()" style="background: linear-gradient(135deg, #8b5cf6, #6366f1);">
+                                    🔄 登录后同步Cookie
+                                </button>
+                                <button class="btn btn-outline" onclick="closeDesktopBrowser()">
+                                    关闭浏览器
+                                </button>
+                            </div>
+                            <p style="font-size:11px; color:var(--text-muted); margin-top: 10px;">
+                                💡 在VNC中完成登录后，点击「同步Cookie」按钮自动获取
+                            </p>
+                        </div>
+                    `;
+                } else {
+                    showToast(data.error || '打开失败', 'error');
+                    btn.disabled = false;
+                    btn.textContent = '🌐 在桌面打开浏览器';
+                    statusDiv.innerHTML = `<div style="color: #ef4444; font-size: 13px;">❌ ${data.error || '打开失败'}</div>`;
+                }
+            } catch (e) {
+                showToast('打开失败: ' + e.message, 'error');
+                btn.disabled = false;
+                btn.textContent = '🌐 在桌面打开浏览器';
+                statusDiv.style.display = 'none';
+            }
+        }
+        
+        async function closeDesktopBrowser() {
+            try {
+                await fetch('/desktop/close', { method: 'POST' });
+                showToast('浏览器已关闭', 'info');
+                
+                const btn = document.getElementById('desktopLoginBtn');
+                const statusDiv = document.getElementById('desktopLoginStatus');
+                
+                btn.disabled = false;
+                btn.textContent = '🌐 在桌面打开浏览器';
+                statusDiv.style.display = 'none';
+            } catch (e) {}
+        }
+        
+        async function syncCookiesFromBrowser() {
+            if (!currentLoginPlatform) return;
+            
+            const statusDiv = document.getElementById('desktopLoginStatus');
+            
+            // 显示同步中状态
+            const originalContent = statusDiv.innerHTML;
+            statusDiv.innerHTML = `
+                <div style="text-align:center; padding: 20px;">
+                    <div class="progress-spinner" style="width:30px;height:30px;margin:0 auto 10px;"></div>
+                    <p>正在从浏览器同步Cookie...</p>
+                </div>
+            `;
+            
+            try {
+                const response = await fetch('/desktop/sync-cookies', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ platform: currentLoginPlatform })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast(`✅ ${data.message}`, 'success');
+                    
+                    // 显示成功状态
+                    statusDiv.innerHTML = `
+                        <div style="text-align:center; padding: 20px; background: rgba(34,197,94,0.2); border-radius: 8px;">
+                            <div style="font-size: 3rem; margin-bottom: 10px;">✅</div>
+                            <p style="font-weight: 600; color: #22c55e; margin-bottom: 10px;">Cookie同步成功！</p>
+                            <p style="font-size: 13px; color: var(--text-muted);">
+                                已获取 ${data.cookie_count} 个Cookie<br>
+                                现在可以关闭此窗口
+                            </p>
+                            <button class="btn btn-outline" onclick="closeLoginModal()" style="margin-top: 15px;">
+                                完成
+                            </button>
+                        </div>
+                    `;
+                    
+                    // 刷新登录状态
+                    setTimeout(() => {
+                        loadAuthStatus();
+                    }, 1000);
+                } else {
+                    showToast(data.error || '同步失败', 'error');
+                    statusDiv.innerHTML = originalContent;
+                }
+            } catch (e) {
+                showToast('同步失败: ' + e.message, 'error');
+                statusDiv.innerHTML = originalContent;
+            }
+        }
+        
+        // ============ VNC虚拟桌面登录（备用） ============
+        
+        async function startBrowserLogin() {
+            if (!currentLoginPlatform) return;
+            
+            const btn = document.getElementById('browserLoginBtn');
+            const statusDiv = document.getElementById('browserLoginStatus');
+            const statusText = document.getElementById('browserLoginStatusText');
+            
+            btn.disabled = true;
+            btn.textContent = '⏳ 正在打开...';
+            statusDiv.style.display = 'block';
+            statusText.textContent = '正在启动浏览器...';
+            
+            try {
+                const response = await fetch('/auth/browser-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ platform: currentLoginPlatform })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast(data.message, 'info');
+                    btn.textContent = '🔄 登录中...';
+                    
+                    // 检查是否使用VNC模式
+                    if (data.use_vnc && data.novnc_url) {
+                        // 获取服务器IP用于远程访问
+                        const serverHost = window.location.hostname;
+                        const vncUrl = data.novnc_url.replace('localhost', serverHost);
+                        
+                        // 修改整个状态区域显示VNC链接
+                        statusDiv.innerHTML = `
+                            <div style="text-align:center; padding: 15px; background: linear-gradient(135deg, rgba(34,197,94,0.1) 0%, rgba(16,185,129,0.1) 100%); border-radius: 12px; border: 1px solid rgba(34,197,94,0.3);">
+                                <div style="font-size: 2rem; margin-bottom: 10px;">🖥️</div>
+                                <p style="margin-bottom:12px; font-weight: 600; color: #22c55e;">虚拟浏览器已启动！</p>
+                                <a href="${vncUrl}" target="_blank" class="btn btn-primary" style="display:inline-block; padding:12px 24px; margin-bottom:12px; background: linear-gradient(135deg, #22c55e, #16a34a); border: none; font-size: 15px;">
+                                    🌐 点击打开VNC登录页面
+                                </a>
+                                <p style="font-size:12px; color:var(--text-muted); line-height: 1.6;">
+                                    点击上方按钮，在新窗口中完成 <strong>${platformConfig[currentLoginPlatform]?.name || currentLoginPlatform}</strong> 登录<br>
+                                    登录成功后系统会自动保存Cookie
+                                </p>
+                                <p style="font-size:11px; color:var(--text-muted); margin-top: 8px;">
+                                    📍 VNC地址: <code style="background:rgba(0,0,0,0.3);padding:2px 6px;border-radius:4px;">${vncUrl}</code>
+                                </p>
+                            </div>
+                        `;
+                        statusDiv.style.display = 'block';
+                    } else {
+                        statusText.textContent = '请在弹出的浏览器窗口中完成登录...';
+                    }
+                    
+                    // 开始轮询检查登录状态
+                    startLoginStatusCheck();
+                } else {
+                    // 检查是否是无图形界面环境
+                    if (data.no_display) {
+                        // 自动展开手动Cookie区域
+                        const manualSection = document.querySelector('.manual-login-section');
+                        if (manualSection) {
+                            manualSection.open = true;
+                        }
+                        // 隐藏浏览器登录按钮区域并显示提示
+                        const browserSection = document.getElementById('browserLoginSection');
+                        if (browserSection) {
+                            browserSection.innerHTML = `
+                                <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, rgba(239,68,68,0.1) 0%, rgba(220,38,38,0.1) 100%); border-radius: 12px; margin-bottom: 16px; border: 1px dashed rgba(239,68,68,0.3);">
+                                    <div style="font-size: 2rem; margin-bottom: 10px;">🖥️</div>
+                                    <h4 style="margin-bottom: 8px; color: #f87171;">VNC启动失败</h4>
+                                    <p style="color: var(--text-muted); font-size: 13px; line-height: 1.6;">
+                                        ${data.error || '无法启动虚拟浏览器'}<br>
+                                        <strong style="color: #a78bfa;">请使用下方「手动输入Cookie」方式登录</strong>
+                                    </p>
+                                </div>
+                            `;
+                        }
+                        showToast('请使用手动输入Cookie方式登录', 'info');
+                    } else {
+                        showToast(data.error, 'error');
+                    }
+                    resetBrowserLoginUI();
+                }
+            } catch (e) {
+                showToast('启动登录失败: ' + e.message, 'error');
+                resetBrowserLoginUI();
+            }
+        }
+        
+        function startLoginStatusCheck() {
+            // 清除之前的轮询
+            if (browserLoginCheckInterval) {
+                clearInterval(browserLoginCheckInterval);
+            }
+            
+            // 每2秒检查一次登录状态
+            browserLoginCheckInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/auth/browser-login/status?platform=${currentLoginPlatform}`);
+                    const data = await response.json();
+                    
+                    if (data.success && data.status) {
+                        const status = data.status;
+                        const statusText = document.getElementById('browserLoginStatusText');
+                        
+                        if (status.logged_in) {
+                            // 登录成功
+                            clearInterval(browserLoginCheckInterval);
+                            browserLoginCheckInterval = null;
+                            
+                            showToast(`${platformConfig[currentLoginPlatform]?.name || currentLoginPlatform} 登录成功！`, 'success');
+                            closeLoginModal();
+                            loadAuthStatus();
+                            resetBrowserLoginUI();
+                        } else if (!status.running) {
+                            // 登录窗口已关闭但未成功
+                            clearInterval(browserLoginCheckInterval);
+                            browserLoginCheckInterval = null;
+                            
+                            if (status.message && status.message !== '登录已取消') {
+                                showToast(status.message, 'error');
+                            }
+                            resetBrowserLoginUI();
+                        } else {
+                            // 仍在登录中
+                            statusText.textContent = status.message || '请在浏览器窗口中完成登录...';
+                        }
+                    }
+                } catch (e) {
+                    console.error('检查登录状态失败:', e);
+                }
+            }, 2000);
+            
+            // 5分钟后自动停止检查
+            setTimeout(() => {
+                if (browserLoginCheckInterval) {
+                    clearInterval(browserLoginCheckInterval);
+                    browserLoginCheckInterval = null;
+                    resetBrowserLoginUI();
+                }
+            }, 300000);
+        }
+        
+        function resetBrowserLoginUI() {
+            const btn = document.getElementById('browserLoginBtn');
+            const statusDiv = document.getElementById('browserLoginStatus');
+            
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = '🌐 打开登录窗口';
+            }
+            if (statusDiv) {
+                statusDiv.style.display = 'none';
+            }
+        }
+        
+        async function cancelBrowserLogin() {
+            if (!currentLoginPlatform) return;
+            
+            try {
+                await fetch('/auth/browser-login/cancel', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ platform: currentLoginPlatform })
+                });
+            } catch (e) {}
+            
+            if (browserLoginCheckInterval) {
+                clearInterval(browserLoginCheckInterval);
+                browserLoginCheckInterval = null;
+            }
+            resetBrowserLoginUI();
+        }
+        
+        // 关闭模态框时重置状态
+        const originalCloseLoginModal = closeLoginModal;
+        closeLoginModal = function() {
+            cancelBrowserLogin();
+            document.getElementById('loginModal').classList.remove('active');
+        };
+        
+        // 搜索
+        function addLog(msg, type = 'normal') {
+            const log = document.getElementById('progressLog');
+            const time = new Date().toLocaleTimeString();
+            const cls = type === 'success' ? 'log-success' : type === 'error' ? 'log-error' : '';
+            log.innerHTML += `<div class="log-item"><span class="log-time">${time}</span><span class="${cls}">${msg}</span></div>`;
+            log.scrollTop = log.scrollHeight;
+        }
+        
+        function formatHeat(heat) {
+            if (!heat) return '0';
+            if (heat >= 1000000) return (heat / 1000000).toFixed(1) + 'M';
+            if (heat >= 10000) return (heat / 10000).toFixed(1) + 'W';
+            if (heat >= 1000) return (heat / 1000).toFixed(1) + 'K';
+            return heat;
+        }
+        
         async function search() {
             const keyword = document.getElementById('keyword').value.trim();
             const platform = document.getElementById('platform').value;
+            if (!keyword) { showToast('请输入关键词', 'error'); return; }
             
-            if (!keyword) {
-                alert('请输入搜索关键词');
-                return;
-            }
+            const progress = document.getElementById('searchProgress');
+            const progressLog = document.getElementById('progressLog');
+            const results = document.getElementById('searchResults');
             
-            // 显示加载状态
-            document.getElementById('loading').style.display = 'block';
-            document.getElementById('results').style.display = 'none';
+            progress.classList.add('active');
+            progressLog.innerHTML = '';
+            results.innerHTML = '';
+            addLog(`开始搜索: ${keyword}`);
             
             try {
                 const response = await fetch('/search', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ keyword, platform }),
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ keyword, platform })
                 });
-                
                 const data = await response.json();
                 
-                if (data.success) {
-                    displayResults(data.results);
-                } else {
-                    alert('搜索失败：' + data.error);
+                if (data.search_log) {
+                    data.search_log.forEach(log => {
+                        addLog(log.message, log.message.includes('找到') ? 'success' : 'normal');
+                    });
                 }
-            } catch (error) {
-                alert('搜索出错：' + error.message);
-            } finally {
-                document.getElementById('loading').style.display = 'none';
+                
+                if (data.success) {
+                    addLog(`搜索完成，共 ${data.total} 条热点`, 'success');
+                    setTimeout(() => {
+                        progress.classList.remove('active');
+                        displayResults(data.results);
+                    }, 500);
+                    showToast(`找到 ${data.total} 条热点`, 'success');
+                }
+            } catch (e) {
+                addLog(`搜索失败: ${e.message}`, 'error');
+                showToast('搜索失败', 'error');
+                progress.classList.remove('active');
             }
         }
         
         function displayResults(results) {
-            const resultsDiv = document.getElementById('results');
-            resultsDiv.style.display = 'block';
-            resultsDiv.innerHTML = '';
-            
-            let totalResults = 0;
+            const container = document.getElementById('searchResults');
+            container.innerHTML = '';
+            let cardIdx = 0;
             
             for (const [platform, posts] of Object.entries(results)) {
-                if (posts.length === 0) continue;
+                if (!posts || posts.length === 0) continue;
                 
-                totalResults += posts.length;
+                const config = platformConfig[platform] || { name: platform, icon: '📱', class: '' };
+                const listId = `list_${cardIdx}`;
+                const arrowId = `arrow_${cardIdx}`;
+                cardIdx++;
                 
-                const section = document.createElement('div');
-                section.className = 'platform-section';
+                // 区分真实帖子和搜索链接
+                const realPosts = posts.filter(p => !p.is_search_link && !p.is_search_suggest);
+                const searchLinks = posts.filter(p => p.is_search_link || p.is_search_suggest);
                 
-                const header = document.createElement('div');
-                header.className = 'platform-header';
-                header.textContent = `${platform.toUpperCase()} (${posts.length} 条结果)`;
-                section.appendChild(header);
+                const totalLikes = realPosts.reduce((s, p) => s + (p.likes || 0), 0);
+                const totalComments = realPosts.reduce((s, p) => s + (p.comments_count || 0), 0);
                 
-                const postList = document.createElement('div');
-                postList.className = 'post-list';
+                const card = document.createElement('div');
+                card.className = `platform-card ${config.class}`;
                 
-                posts.forEach(post => {
-                    const postItem = document.createElement('div');
-                    postItem.className = 'post-item';
-                    
-                    postItem.innerHTML = `
-                        <div class="post-title">${post.title}</div>
-                        <div class="post-meta">
-                            <span>👤 ${post.author}</span>
-                            <span>👍 ${post.likes} 点赞</span>
-                            <a href="${post.url}" target="_blank" class="post-link">🔗 查看原文</a>
-                        </div>
-                        ${post.comments && post.comments.length > 0 ? `
-                            <div class="comments-section">
-                                <div class="comments-title">💬 热门评论 (${post.comments.length} 条)</div>
-                                ${post.comments.slice(0, 5).map(comment => `
-                                    <div class="comment-item">
-                                        ${comment.text}
-                                        <div class="comment-likes">👍 ${comment.likes}</div>
-                                    </div>
-                                `).join('')}
+                // 判断是否只有搜索链接
+                const hasRealData = realPosts.length > 0;
+                const statsText = hasRealData 
+                    ? `👍 ${formatHeat(totalLikes)} · 💬 ${formatHeat(totalComments)}`
+                    : `🔍 点击查看搜索结果`;
+                
+                card.innerHTML = `
+                    <div class="platform-header" onclick="toggleList('${listId}', '${arrowId}')">
+                        <div class="platform-left">
+                            <div class="platform-icon">${config.icon}</div>
+                            <div class="platform-info">
+                                <h3>${config.name}</h3>
+                                <div class="platform-stats">${statsText}</div>
                             </div>
-                        ` : ''}
-                    `;
-                    
-                    postList.appendChild(postItem);
-                });
-                
-                section.appendChild(postList);
-                resultsDiv.appendChild(section);
-            }
-            
-            if (totalResults === 0) {
-                resultsDiv.innerHTML = `
-                    <div class="no-results">
-                        <p>❌ 未找到相关内容</p>
-                        <p>请尝试其他关键词或平台</p>
+                        </div>
+                        <div class="platform-right">
+                            <span class="result-count">${posts.length} 条热点</span>
+                            <span class="collapse-arrow" id="${arrowId}">▼</span>
+                        </div>
+                    </div>
+                    <div class="post-list" id="${listId}">
+                        ${posts.map((post, idx) => {
+                            const heat = post.heat_score || 0;
+                            const isSearchLink = post.is_search_link || post.is_search_suggest;
+                            const isHot = !isSearchLink && (heat > 10000 || idx < 3);
+                            const isRealLink = post.is_real_link;
+                            let linkClass = isRealLink ? 'real-link' : 'search-link';
+                            let linkText = isSearchLink ? '🔍 去搜索' : (isRealLink ? '✓ 查看原文' : '🔍 去搜索');
+                            
+                            // 搜索链接使用不同的卡片样式
+                            if (isSearchLink) {
+                                return `
+                                    <div class="post-item" style="background: linear-gradient(135deg, rgba(102,126,234,0.08) 0%, rgba(118,75,162,0.05) 100%); border: 1px dashed var(--border);">
+                                        <div class="post-header">
+                                            <div class="post-title" style="color: #a78bfa;">${post.title || '搜索相关内容'}</div>
+                                            <span class="heat-badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">🔍 搜索入口</span>
+                                        </div>
+                                        <p style="font-size: 13px; color: var(--text-muted); margin: 8px 0;">${post.full_text || '点击前往平台搜索相关内容'}</p>
+                                        <div class="post-footer">
+                                            <span class="post-author">👤 ${post.author || config.name}</span>
+                                            <a href="${post.url}" target="_blank" class="post-link" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 6px 14px; border-radius: 6px; text-decoration: none;">🔍 前往搜索 →</a>
+                                        </div>
+                                    </div>
+                                `;
+                            }
+                            
+                            return `
+                                <div class="post-item">
+                                    <div class="post-header">
+                                        <div class="post-title">${post.title || '无标题'}</div>
+                                        ${isHot ? `<span class="heat-badge">🔥 ${formatHeat(heat)}</span>` : ''}
+                                    </div>
+                                    <div class="post-stats">
+                                        <span class="stat-item ${(post.likes || 0) > 1000 ? 'highlight' : ''}">👍 ${(post.likes || 0).toLocaleString()}</span>
+                                        ${post.play_count ? `<span class="stat-item ${post.play_count > 10000 ? 'highlight' : ''}">▶ ${post.play_count.toLocaleString()}</span>` : ''}
+                                        <span class="stat-item">💬 ${(post.comments_count || 0).toLocaleString()}</span>
+                                        ${post.reposts_count ? `<span class="stat-item">🔄 ${post.reposts_count.toLocaleString()}</span>` : ''}
+                                        ${post.favorites ? `<span class="stat-item">⭐ ${post.favorites.toLocaleString()}</span>` : ''}
+                                        ${post.collected_count ? `<span class="stat-item">📌 ${post.collected_count.toLocaleString()}</span>` : ''}
+                                    </div>
+                                    <div class="post-footer">
+                                        <span class="post-author">👤 ${post.author || '未知'}</span>
+                                        <div style="display:flex;align-items:center;gap:8px;">
+                                            <button class="reply-btn" onclick="getReplyForPost('${platform}', '${(post.title || '').replace(/'/g, "\\'")}', '${(post.full_text || '').replace(/'/g, "\\'").slice(0,200)}')">💬 回复建议</button>
+                                            ${platform === 'xiaohongshu' ? `
+                                                <a href="${post.search_url || 'https://www.xiaohongshu.com/search_result?keyword=' + encodeURIComponent(post.title?.split(' ')[0] || '旅居')}" target="_blank" class="post-link" style="background: linear-gradient(135deg, #ff2442 0%, #ff6b81 100%); color: white; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-size: 12px;" title="小红书限制外部访问笔记详情，点击跳转搜索页查找">🔍 搜索此内容</a>
+                                            ` : `
+                                                ${post.comment_url ? `<a href="${post.comment_url}" target="_blank" class="post-link" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 4px 10px; border-radius: 4px; text-decoration: none; font-size: 12px;">💬 看评论</a>` : ''}
+                                                <a href="${post.url}" target="_blank" class="post-link ${linkClass}">${linkText} →</a>
+                                            `}
+                                        </div>
+                                    </div>
+                                    ${post.comments && post.comments.length > 0 ? `
+                                        <div class="comments-section">
+                                            <div class="comments-title">🔥 热门评论</div>
+                                            ${post.comments.slice(0, 3).map(c => `
+                                                <div class="comment-item">
+                                                    <div class="comment-content">
+                                                        <span class="comment-text">${c.text || ''}</span>
+                                                        ${c.url && c.is_real_link ? `<a href="${c.url}" target="_blank" class="comment-link">跳转→</a>` : ''}
+                                                    </div>
+                                                    <div class="comment-meta">
+                                                        <span>@${c.author || '匿名'}</span>
+                                                        <span>👍 ${c.likes || 0}</span>
+                                                    </div>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
                     </div>
                 `;
+                container.appendChild(card);
+            }
+            
+            if (container.innerHTML === '') {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>未找到热点内容</p></div>';
             }
         }
         
-        // 回车键搜索
-        document.getElementById('keyword').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                search();
+        function toggleList(listId, arrowId) {
+            document.getElementById(listId).classList.toggle('collapsed');
+            document.getElementById(arrowId).classList.toggle('collapsed');
+        }
+        
+        // AI搜索
+        async function searchAI() {
+            const keyword = document.getElementById('aiKeyword').value.trim();
+            const container = document.getElementById('aiResults');
+            container.innerHTML = '<div class="empty-state"><div class="empty-icon">⏳</div><p>正在搜索...</p></div>';
+            
+            try {
+                const response = await fetch('/ai/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ keywords: keyword ? [keyword] : null })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    displayAIResults(data.results);
+                    showToast(`找到 ${data.total} 条AI热点`, 'success');
+                }
+            } catch (e) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><p>搜索失败</p></div>';
+                showToast('搜索失败', 'error');
             }
+        }
+        
+        async function fetchSource(source) {
+            const container = document.getElementById('aiResults');
+            container.innerHTML = '<div class="empty-state"><div class="empty-icon">⏳</div><p>获取中...</p></div>';
+            
+            try {
+                const response = await fetch(`/ai/${source}`);
+                const data = await response.json();
+                if (data.success) {
+                    displayAIResults({ [source]: data.results });
+                    showToast(`获取 ${data.count} 条数据`, 'success');
+                }
+            } catch (e) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><p>获取失败</p></div>';
+                showToast('获取失败', 'error');
+            }
+        }
+        
+        function displayAIResults(results) {
+            const container = document.getElementById('aiResults');
+            container.innerHTML = '';
+            
+            const sourceConfig = {
+                'arxiv': { name: 'arXiv论文', icon: '📚', class: 'zhihu' },
+                'huggingface': { name: 'HuggingFace', icon: '🤗', class: 'weibo' },
+                'reddit_ai': { name: 'Reddit', icon: '💬', class: 'bilibili' },
+                'tech_news': { name: '科技新闻', icon: '📰', class: 'xiaohongshu' }
+            };
+            
+            let idx = 100;
+            for (const [source, items] of Object.entries(results)) {
+                if (!items || items.length === 0) continue;
+                const config = sourceConfig[source] || { name: source, icon: '📱', class: '' };
+                const listId = `ailist_${idx}`;
+                const arrowId = `aiarrow_${idx}`;
+                idx++;
+                
+                const card = document.createElement('div');
+                card.className = `platform-card ${config.class}`;
+                card.innerHTML = `
+                    <div class="platform-header" onclick="toggleList('${listId}', '${arrowId}')">
+                        <div class="platform-left">
+                            <div class="platform-icon">${config.icon}</div>
+                            <div class="platform-info"><h3>${config.name}</h3></div>
+                        </div>
+                        <div class="platform-right">
+                            <span class="result-count">${items.length} 条</span>
+                            <span class="collapse-arrow" id="${arrowId}">▼</span>
+                        </div>
+                    </div>
+                    <div class="post-list" id="${listId}">
+                        ${items.slice(0, 10).map(item => `
+                            <div class="post-item">
+                                <div class="post-header"><div class="post-title">${item.title || item.model_name || 'N/A'}</div></div>
+                                <div class="post-stats">
+                                    ${item.downloads ? `<span class="stat-item highlight">⬇ ${item.downloads.toLocaleString()}</span>` : ''}
+                                    ${item.score ? `<span class="stat-item">⭐ ${item.score}</span>` : ''}
+                                </div>
+                                ${item.summary ? `<p style="font-size:12px;color:var(--text-muted);margin:8px 0;line-height:1.5;">${item.summary.slice(0,150)}...</p>` : ''}
+                                <div class="post-footer">
+                                    <span class="post-author">${item.author || item.authors?.slice(0,2).join(', ') || ''}</span>
+                                    <a href="${item.url || item.link || '#'}" target="_blank" class="post-link real-link">✓ 查看详情 →</a>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+            
+            if (container.innerHTML === '') {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>未找到AI热点</p></div>';
+            }
+        }
+        
+        // 监控控制
+        async function startMonitor() {
+            const interval = parseInt(document.getElementById('monitorInterval').value);
+            const pushEnabled = document.getElementById('pushEnabled').checked;
+            const webhookUrl = document.getElementById('webhookUrl')?.value || '';
+            
+            try {
+                const response = await fetch('/ai/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        interval, 
+                        push_config: { enabled: pushEnabled, webhook_url: webhookUrl } 
+                    })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('监控已启动', 'success');
+                    updateMonitorUI(true);
+                } else {
+                    showToast(data.error || '启动失败', 'error');
+                }
+            } catch (e) { showToast('启动失败', 'error'); }
+        }
+        
+        async function stopMonitor() {
+            try {
+                const response = await fetch('/ai/stop', { method: 'POST' });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('监控已停止', 'success');
+                    updateMonitorUI(false);
+                }
+            } catch (e) { showToast('停止失败', 'error'); }
+        }
+        
+        function updateMonitorUI(running) {
+            document.getElementById('startBtn').style.display = running ? 'none' : 'inline-flex';
+            document.getElementById('stopBtn').style.display = running ? 'inline-flex' : 'none';
+            document.getElementById('statusDot').classList.toggle('running', running);
+            document.getElementById('statusText').textContent = running ? '监控中' : '监控未启动';
+        }
+        
+        // 推送配置
+        function openPushConfig() {
+            document.getElementById('pushModal').classList.add('active');
+        }
+        
+        function closePushConfig() {
+            document.getElementById('pushModal').classList.remove('active');
+        }
+        
+        async function savePushConfig() {
+            const config = {
+                enabled: document.getElementById('pushEnabled').checked,
+                webhook_url: document.getElementById('webhookUrl').value,
+                email: document.getElementById('pushEmail').value
+            };
+            
+            try {
+                const response = await fetch('/ai/push/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(config)
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showToast('配置已保存', 'success');
+                    closePushConfig();
+                } else {
+                    showToast(data.error || '保存失败', 'error');
+                }
+            } catch (e) { showToast('保存失败', 'error'); }
+        }
+        
+        async function testPush() {
+            const url = document.getElementById('webhookUrl').value;
+            if (!url) { showToast('请输入Webhook URL', 'error'); return; }
+            
+            try {
+                const response = await fetch('/ai/push/test', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ webhook_url: url })
+                });
+                const data = await response.json();
+                showToast(data.success ? '测试成功！' : (data.error || '测试失败'), data.success ? 'success' : 'error');
+            } catch (e) { showToast('测试失败', 'error'); }
+        }
+        
+        async function testPushFromDashboard() {
+            const url = document.getElementById('webhookUrl')?.value;
+            if (!url) { 
+                openPushConfig();
+                showToast('请先配置Webhook', 'info'); 
+                return; 
+            }
+            await testPush();
+        }
+        
+        // 报告
+        async function loadReports() {
+            const container = document.getElementById('reportsList');
+            try {
+                const response = await fetch('/ai/reports');
+                const data = await response.json();
+                if (!data.reports || data.reports.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>暂无报告</p></div>';
+                    return;
+                }
+                container.innerHTML = data.reports.map(r => `
+                    <div class="post-item" style="cursor:pointer;" onclick="viewReport('${r.filename}')">
+                        <div class="post-title">📄 ${r.filename}</div>
+                        <div class="post-stats"><span class="stat-item">📅 ${new Date(r.created).toLocaleString()}</span></div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><p>加载失败</p></div>';
+            }
+        }
+        
+        async function viewReport(filename) {
+            try {
+                const response = await fetch(`/ai/report/${filename}`);
+                const data = await response.json();
+                if (data.success) {
+                    const win = window.open('', '_blank');
+                    win.document.write(`<html><head><title>${filename}</title><style>body{font-family:sans-serif;max-width:900px;margin:40px auto;padding:20px;background:#0a0e17;color:#e8eaed;}pre{white-space:pre-wrap;}</style></head><body><pre>${data.content}</pre></body></html>`);
+                }
+            } catch (e) { showToast('加载失败', 'error'); }
+        }
+        
+        // 初始化
+        async function init() {
+            loadAuthStatus();
+            
+            try {
+                const response = await fetch('/ai/status');
+                const data = await response.json();
+                updateMonitorUI(data.is_running);
+                document.getElementById('monitorInterval').value = data.interval_minutes || 60;
+                document.getElementById('pushEnabled').checked = data.push_config?.enabled || false;
+                if (data.push_config?.webhook_url) {
+                    document.getElementById('webhookUrl').value = data.push_config.webhook_url;
+                }
+                if (data.push_config?.email) {
+                    document.getElementById('pushEmail').value = data.push_config.email;
+                }
+                if (data.last_run) {
+                    document.getElementById('lastRunTime').textContent = new Date(data.last_run).toLocaleString();
+                }
+            } catch (e) { console.error('初始化失败:', e); }
+        }
+        
+        document.getElementById('keyword').addEventListener('keypress', e => { if (e.key === 'Enter') search(); });
+        document.getElementById('aiKeyword').addEventListener('keypress', e => { if (e.key === 'Enter') searchAI(); });
+        
+        // ============ 回复助手功能 ============
+        
+        async function generateReplySuggestion() {
+            const content = document.getElementById('replyContent').value.trim();
+            const platform = document.getElementById('replyPlatform').value;
+            const style = document.querySelector('input[name="replyStyle"]:checked').value;
+            
+            if (!content) {
+                showToast('请输入要回复的内容', 'error');
+                return;
+            }
+            
+            const container = document.getElementById('replySuggestions');
+            container.innerHTML = '<div class="empty-state"><div class="empty-icon">⏳</div><p>正在生成建议...</p></div>';
+            
+            try {
+                const response = await fetch('/reply/suggest', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        platform,
+                        post_content: content,
+                        style
+                    })
+                });
+                const data = await response.json();
+                
+                if (data.require_login) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">🔐</div>
+                            <p>请先登录 ${platformConfig[platform]?.name || platform}</p>
+                            <button class="btn btn-primary" onclick="openLoginModal('${platform}')" style="margin-top:10px;">去登录</button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                if (data.success && data.suggestions) {
+                    displayReplySuggestions(data.suggestions);
+                    showToast(`生成了 ${data.suggestions.length} 条建议`, 'success');
+                } else {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><p>生成失败</p></div>';
+                }
+            } catch (e) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><p>生成失败</p></div>';
+                showToast('生成失败', 'error');
+            }
+        }
+        
+        function displayReplySuggestions(suggestions) {
+            const container = document.getElementById('replySuggestions');
+            container.innerHTML = '<h4 style="margin-bottom:12px;font-size:14px;color:var(--text-muted);">💡 回复建议（需人工确认后使用）</h4>';
+            
+            suggestions.forEach((s, idx) => {
+                const typeLabels = {
+                    'positive_response': '正面回应',
+                    'question_response': '回答问题',
+                    'feedback_response': '处理反馈',
+                    'general': '通用回复',
+                    'platform_specific': '平台特色'
+                };
+                
+                const card = document.createElement('div');
+                card.className = 'suggestion-card';
+                card.innerHTML = `
+                    <div class="suggestion-text">${s.text}</div>
+                    <div class="suggestion-meta">
+                        <span class="suggestion-type">${typeLabels[s.type] || s.type}</span>
+                        ${s.needs_edit ? '<span style="color:var(--warning);">⚠️ 需要编辑</span>' : ''}
+                        <div class="suggestion-actions">
+                            <button class="btn-copy" onclick="copyReply('${encodeURIComponent(s.text)}')">📋 复制</button>
+                            <button class="btn-use" onclick="confirmReply('${encodeURIComponent(s.text)}')">✓ 使用</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+        
+        function copyReply(encodedText) {
+            const text = decodeURIComponent(encodedText);
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('已复制到剪贴板', 'success');
+            }).catch(() => {
+                showToast('复制失败', 'error');
+            });
+        }
+        
+        async function confirmReply(encodedText) {
+            const text = decodeURIComponent(encodedText);
+            const platform = document.getElementById('replyPlatform').value;
+            
+            // 保存回复记录
+            try {
+                await fetch('/reply/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        platform,
+                        reply_text: text,
+                        status: 'confirmed'
+                    })
+                });
+            } catch (e) {}
+            
+            // 复制到剪贴板
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('已确认并复制！请到平台粘贴发送', 'success');
+                loadReplyHistory();
+            });
+        }
+        
+        async function loadReplyTemplates() {
+            const platform = document.getElementById('replyPlatform')?.value || 'general';
+            const container = document.getElementById('replyTemplates');
+            if (!container) return;
+            
+            try {
+                const response = await fetch(`/reply/templates?platform=${platform}`);
+                const data = await response.json();
+                
+                if (data.success && data.templates) {
+                    container.innerHTML = data.templates.map(t => `
+                        <div class="template-item">
+                            <span class="template-category">${t.category}</span>
+                            <span class="template-text">${t.text}</span>
+                            <button class="btn-copy" onclick="copyReply('${encodeURIComponent(t.text)}')">复制</button>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {
+                container.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">加载失败</p>';
+            }
+        }
+        
+        async function loadReplyHistory() {
+            const container = document.getElementById('replyHistory');
+            if (!container) return;
+            
+            try {
+                const response = await fetch('/reply/history?limit=10');
+                const data = await response.json();
+                
+                if (data.success && data.history && data.history.length > 0) {
+                    container.innerHTML = data.history.reverse().map(h => `
+                        <div class="history-item">
+                            <div class="history-text">${h.reply_text}</div>
+                            <div class="history-meta">
+                                <span>📱 ${platformConfig[h.platform]?.name || h.platform}</span>
+                                <span>📅 ${new Date(h.timestamp).toLocaleString()}</span>
+                                <span>${h.status === 'confirmed' ? '✓ 已确认' : h.status}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<p style="color:var(--text-muted);font-size:13px;text-align:center;padding:20px;">暂无回复历史</p>';
+                }
+            } catch (e) {
+                container.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">加载失败</p>';
+            }
+        }
+        
+        // 获取回复建议（从搜索结果中调用）
+        async function getReplyForPost(platform, title, content) {
+            document.querySelector('[data-tab="reply"]').click();
+            document.getElementById('replyPlatform').value = platform;
+            document.getElementById('replyContent').value = `${title}\n\n${content || ''}`;
+            await generateReplySuggestion();
+        }
+        
+        // Tab切换时加载数据
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                if (tab.dataset.tab === 'reply') {
+                    loadReplyTemplates();
+                    loadReplyHistory();
+                }
+            });
         });
+        
+        // 平台选择变化时重新加载模板
+        document.getElementById('replyPlatform')?.addEventListener('change', loadReplyTemplates);
+        
+        init();
     </script>
 </body>
 </html>

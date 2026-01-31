@@ -153,7 +153,8 @@ def main():
         app = create_app(monitor)
         print("\n🌐 Web 界面启动中...")
         print("   访问 http://localhost:5000")
-        app.run(host='0.0.0.0', port=5000, debug=True)
+        # debug=False 避免热重载杀死子进程(如桌面浏览器)
+        app.run(host='0.0.0.0', port=5000, debug=False, threaded=True)
         return
     
     # CLI 搜索模式

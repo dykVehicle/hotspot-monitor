@@ -1,0 +1,148 @@
+# AI热点监控配置文件
+
+# 平台配置
+platforms:
+  # 小红书
+  xiaohongshu:
+    enabled: true
+    max_posts: 10
+    max_comments: 10
+  
+  # 微博
+  weibo:
+    enabled: true
+    max_posts: 20
+    max_comments: 10
+  
+  # 知乎
+  zhihu:
+    enabled: true
+    max_posts: 10
+    max_comments: 10
+  
+  # 哔哩哔哩
+  bilibili:
+    enabled: true
+    max_posts: 10
+    max_comments: 10
+
+# AI热点监控特定配置
+ai_monitor:
+  # 默认AI关键词
+  default_keywords:
+    - AI
+    - 人工智能
+    - 机器学习
+    - 深度学习
+    - 大模型
+    - GPT
+    - ChatGPT
+    - OpenAI
+    - Google AI
+    - Gemini
+    - Claude
+    - Anthropic
+    - Stable Diffusion
+    - Midjourney
+    - AI绘画
+    - 自然语言处理
+    - 计算机视觉
+    - 强化学习
+    - transformer
+    - 神经网络
+    - AI芯片
+    - 英伟达
+    - AI创业
+    - AI伦理
+    - AGI
+    - 通用人工智能
+    - 多模态AI
+    - AI助手
+    - AI应用
+    - AI新闻
+    - AI研究
+    - AI突破
+    - AI创新
+    - AI趋势
+    - AI进展
+    - AI热点
+
+  # AI特定数据源配置
+  sources:
+    # arXiv学术论文
+    arxiv:
+      enabled: true
+      max_results: 10
+      categories:
+        - "cs.AI"  # Artificial Intelligence
+        - "cs.LG"  # Machine Learning
+        - "cs.CL"  # Computation and Language
+        - "cs.CV"  # Computer Vision and Pattern Recognition
+    
+    # Hugging Face模型库
+    huggingface:
+      enabled: true
+      max_results: 10
+      model_types:
+        - "llm"
+        - "large language model"
+        - "ai"
+        - "transformer"
+    
+    # Reddit AI社区
+    reddit:
+      enabled: true
+      max_results: 10
+      subreddits:
+        - "MachineLearning"
+        - "ArtificialInteligence"
+        - "LocalLLaMA"
+        - "cogsci"
+        - "computervision"
+    
+    # 科技新闻源
+    tech_news:
+      enabled: true
+      max_results: 10
+      feeds:
+        - "https://www.technologyreview.com/topic/artificial-intelligence/feed/"
+        - "https://feeds.axios.com/axios-future-proof/rss"
+        - "https://www.wired.com/feed/category/ai/latest/rss"
+
+# 搜索关键词
+keywords:
+  - AI
+  - 人工智能
+  - 科技
+  - 编程
+  - 热点
+
+# 输出配置
+output:
+  # 输出目录
+  dir: output
+  # 保存格式: json, csv, md, both
+  format: md
+  # 是否保存原始 HTML
+  save_html: false
+
+# 请求配置
+request:
+  # 请求延迟（秒）
+  min_delay: 0.5
+  max_delay: 2.0
+  # 重试次数
+  max_retries: 3
+  # 超时时间（秒）
+  timeout: 10
+
+# 代理配置（可选）
+proxy:
+  enabled: false
+  http_proxy: ""
+  https_proxy: ""
+
+# 日志配置
+logging:
+  level: info  # debug, info, warning, error
+  file: logs/hotspot.log
